@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>နေ့စဉ်ထွက်ခဲ့ပြီးသောစာရင်း</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #f0fdfa;
+      --grid: #334155;
+      --grid-mid: #64748b;
+      --focus: #ccfbf1;
+      --danger-bg: #fef2f2;
+      --danger-ink: #b91c1c;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Padauk', 'Pyidaungsu', sans-serif;
+      background: radial-gradient(circle at top, #f8fafc 0%, var(--bg) 65%);
+      color: var(--ink);
+      padding-bottom: 40px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 55%, #134e4a 100%);
+      color: #fff;
+      padding: 13px 16px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .app-header h1 { font-size: 1.18rem; font-weight: 700; letter-spacing: 0.2px; }
+    .app-header p { font-size: 0.78rem; opacity: 0.92; margin-top: 2px; }
+
+    .header-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .header-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .header-btn:active { transform: scale(0.97); }
+
+    .container { max-width: 1180px; margin: 14px auto 0; padding: 0 12px; }
+
+    .toolbar-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    input[type="date"], button {
+      font-family: inherit;
+      font-size: 0.86rem;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    input[type="date"]:focus {
+      outline: 2px solid rgba(15, 118, 110, 0.25);
+      border-color: var(--primary);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:hover { background: #f8fafc; }
+    button:active { transform: scale(0.97); }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.22);
+    }
+    button.primary:hover { background: var(--primary-dark); }
+
+    button.soft {
+      background: var(--primary-soft);
+      border-color: #99f6e4;
+      color: var(--primary-dark);
+    }
+
+    button.danger {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger-ink);
+    }
+
+    .viewer-only .admin-only { display: none !important; }
+
+    .blocks-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    .week-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .week-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .week-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid #99f6e4;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .sheet-wrap {
+      overflow-x: auto;
+      border: 1.5px solid var(--grid);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    table.week-sheet {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+      table-layout: fixed;
+    }
+
+    .sheet-main-title th {
+      font-size: 1.24rem;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-bottom: 1.5px solid var(--grid);
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      color: #0f172a;
+      text-align: center;
+    }
+
+    th.label-col {
+      width: 122px;
+      border: 1px solid var(--grid-mid);
+      background: #f8fafc;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    th.day-col {
+      border: 1px solid var(--grid-mid);
+      background: linear-gradient(180deg, #f0fdfa 0%, #e6fffa 100%);
+      color: #0f172a;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 8px 4px;
+      text-align: center;
+    }
+
+    td.date-pick-cell {
+      border: 1px solid var(--grid-mid);
+      padding: 0;
+      height: 40px;
+      position: relative;
+      background: #ffffff;
+    }
+
+    .date-pick-btn {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #1e293b;
+      border-radius: 0;
+    }
+    .date-pick-btn:hover { background: #f1f5f9; }
+    .date-pick-btn:disabled { cursor: default; }
+
+    .hidden-date-input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    td.session-head {
+      border: 1px solid var(--grid-mid);
+      padding: 0;
+      height: 36px;
+      background: #f8fafc;
+    }
+
+    .pair-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      height: 100%;
+    }
+
+    .pair-2 > div {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .pair-2 > div:first-child {
+      border-right: 1.5px solid var(--grid);
+      background: rgba(15, 118, 110, 0.04);
+    }
+
+    .pair-2 > div:last-child {
+      background: rgba(30, 64, 175, 0.04);
+    }
+
+    td.value-cell {
+      border: 1px solid var(--grid-mid);
+      padding: 0;
+      height: 50px;
+      background: #fff;
+    }
+
+    .value-cell input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+      outline: none;
+    }
+
+    .value-cell input:focus {
+      background: var(--focus);
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+
+    .value-cell input[readonly] { cursor: default; }
+
+    .footer-bar {
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.6);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal.open { display: flex; }
+
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 14px;
+      padding: 18px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+    }
+
+    .modal-box h3 { margin-bottom: 10px; color: var(--primary-dark); font-size: 1.08rem; }
+
+    .about-text {
+      font-size: 0.96rem;
+      line-height: 1.75;
+      background: var(--primary-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .modal-box img {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      margin: 10px 0;
+    }
+
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>နေ့စဉ်ထွက်ခဲ့ပြီးသောစာရင်း</h1>
+      <p id="modeSubtitle">ရက်သတ္တပတ် Block စနစ် • မနက်/ညနေ မှတ်တမ်း App</p>
+    </div>
+    <button type="button" class="header-btn" id="aboutBtn">ℹ️ About App</button>
+  </header>
+
+  <main class="container" id="appRoot">
+    <section class="toolbar-card">
+      <div class="toolbar-group admin-only">
+        <label for="weekStartInput"><strong>စတင်ရက် (တနင်္လာ):</strong></label>
+        <input type="date" id="weekStartInput" value="2026-12-21" />
+        <button type="button" class="primary" id="addWeekBlockBtn">+ Week Block ထည့်</button>
+      </div>
+
+      <div class="toolbar-group">
+        <button type="button" class="primary" id="syncBtn">🔄 Sync</button>
+        <button type="button" class="soft" id="exportPngBtn">🖼️ ပုံသိမ်း</button>
+        <button type="button" class="admin-only" id="exportJsonBtn">💾 Backup</button>
+        <button type="button" class="admin-only" id="importJsonBtn">📂 Restore</button>
+        <input type="file" id="importFile" accept="application/json" hidden />
+        <button type="button" class="danger admin-only" id="clearAllBtn">ရှင်း</button>
+      </div>
+    </section>
+
+    <section class="blocks-stack" id="blocksContainer"></section>
+
+    <div class="footer-bar">
+      <span id="saveStatus">အသင့်ဖြစ်ပါပြီ</span>
+      <span>ရက်စွဲကို နှိပ်ပြီး ရွေးနိုင်သည် • မနက် / ညနေ ဂဏန်းထည့်နိုင်သည်</span>
+    </div>
+  </main>
+
+  <div class="modal" id="aboutModal">
+    <div class="modal-box">
+      <h3>ℹ️ About App</h3>
+      <div class="about-text">
+        ဤApp အားဖိုးထွေးမှ Gemini AI ဖြင့်ဖန်တီးထားပါသည်
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="primary" id="closeAboutBtn">ပိတ်မည်</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="previewModal">
+    <div class="modal-box">
+      <h3>🖼️ ပုံ Preview</h3>
+      <img id="previewImg" alt="Preview" />
+      <div class="modal-actions">
+        <a id="downloadBtn" class="primary" download="daily-results-blocks.png" style="text-decoration:none;padding:8px 14px;border-radius:10px;font-weight:700;">⬇ Download</a>
+        <button type="button" id="closeModalBtn">ပိတ်မည်</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const VIEWER_ONLY = true;
+    const PUBLIC_FEED_URL = 'https://raw.githubusercontent.com/aungsanhtwe0707-sketch/2D-MarkPH/main/daily-results-data%20(1).json';
+    const STORAGE_KEY = 'daily_results_week_blocks_v3';
+
+    const DAYS = [
+      { key: 'mon', label: 'တနင်္လာ' },
+      { key: 'tue', label: 'အင်္ဂါ' },
+      { key: 'wed', label: 'ဗုဒ္ဓဟူး' },
+      { key: 'thu', label: 'ကြာသာတေး' },
+      { key: 'fri', label: 'သောကြာ' }
+    ];
+
+    const appRoot = document.getElementById('appRoot');
+    const modeSubtitle = document.getElementById('modeSubtitle');
+    const blocksContainer = document.getElementById('blocksContainer');
+    const weekStartInput = document.getElementById('weekStartInput');
+    const saveStatus = document.getElementById('saveStatus');
+    const importFile = document.getElementById('importFile');
+    const aboutModal = document.getElementById('aboutModal');
+    const previewModal = document.getElementById('previewModal');
+    const previewImg = document.getElementById('previewImg');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    if (VIEWER_ONLY) {
+      appRoot.classList.add('viewer-only');
+      modeSubtitle.textContent = 'ကြည့်ရုံသက်သက် (Read-Only) • Online မှ နောက်ဆုံးစာရင်း ပြသသည်';
+    }
+
+    function formatDMY(d) {
+      return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+    }
+
+    function isoToDmy(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function dmyToIso(dmy) {
+      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((dmy || '').trim());
+      if (!m) return '2026-12-21';
+      return `${m[3]}-${m[2]}-${m[1]}`;
+    }
+
+    function createBlock(startIso = '2026-12-21') {
+      const base = new Date(startIso + 'T00:00:00');
+      const dates = {};
+      DAYS.forEach((day, idx) => {
+        const d = new Date(base);
+        d.setDate(base.getDate() + idx);
+        dates[day.key] = formatDMY(d);
+      });
+
+      const entry = {};
+      DAYS.forEach(day => { entry[day.key] = { am: '', pm: '' }; });
+      return { dates, entries: [entry] };
+    }
+
+    function normalizeBlocks(raw) {
+      if (!Array.isArray(raw) || !raw.length) {
+        return [createBlock('2026-12-21'), createBlock('2026-12-28')];
+      }
+      return raw.map(b => {
+        const entries = Array.isArray(b.entries) && b.entries.length ? b.entries : [{}];
+        const merged = {};
+        DAYS.forEach(day => {
+          let am = '';
+          let pm = '';
+          for (const r of entries) {
+            if (!am && r?.[day.key]?.am) am = r[day.key].am;
+            if (!pm && r?.[day.key]?.pm) pm = r[day.key].pm;
+          }
+          merged[day.key] = { am, pm };
+        });
+        return { dates: b.dates || {}, entries: [merged] };
+      });
+    }
+
+    function mergeBlocksPreferLocal(remoteBlocks, localBlocks) {
+      const remoteNorm = normalizeBlocks(remoteBlocks);
+      const localNorm = normalizeBlocks(localBlocks);
+      const result = remoteNorm.map(rb => ({
+        dates: { ...rb.dates },
+        entries: [{ ...rb.entries[0] }]
+      }));
+
+      for (const lb of localNorm) {
+        const lMon = (lb.dates?.mon || '').trim();
+        const matchIdx = result.findIndex(rb => (rb.dates?.mon || '').trim() === lMon);
+        if (matchIdx === -1) {
+          result.push(lb);
+        } else {
+          const targetEntry = result[matchIdx].entries[0];
+          const localEntry = lb.entries[0];
+          DAYS.forEach(day => {
+            const lAm = localEntry?.[day.key]?.am || '';
+            const lPm = localEntry?.[day.key]?.pm || '';
+            const rAm = targetEntry?.[day.key]?.am || '';
+            const rPm = targetEntry?.[day.key]?.pm || '';
+            targetEntry[day.key] = {
+              am: lAm !== '' ? lAm : rAm,
+              pm: lPm !== '' ? lPm : rPm
+            };
+          });
+        }
+      }
+      return result;
+    }
+
+    let blocks = (() => {
+      try {
+        const raw = JSON.parse(
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('daily_results_week_blocks_v2') ||
+          localStorage.getItem('daily_results_week_blocks_v1') ||
+          'null'
+        );
+        return normalizeBlocks(raw);
+      } catch {
+        return [createBlock('2026-12-21'), createBlock('2026-12-28')];
+      }
+    })();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(blocks));
+      saveStatus.textContent = `သိမ်းပြီး (${new Date().toLocaleTimeString('en-GB')})`;
+    }
+
+    function render() {
+      blocksContainer.innerHTML = '';
+
+      blocks.forEach((block, bIdx) => {
+        const card = document.createElement('section');
+        card.className = 'week-card';
+
+        const top = document.createElement('div');
+        top.className = 'week-card-top';
+        top.innerHTML = `
+          <span class="week-badge">📅 Block ${bIdx + 1} • ${block.dates?.mon || ''} – ${block.dates?.fri || ''}</span>
+          <div class="toolbar-group admin-only">
+            <button type="button" class="danger" onclick="removeBlock(${bIdx})">Block ဖျက်</button>
+          </div>
+        `;
+        card.appendChild(top);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'sheet-wrap';
+
+        const table = document.createElement('table');
+        table.className = 'week-sheet';
+
+        table.innerHTML = `
+          <thead>
+            <tr class="sheet-main-title">
+              <th colspan="6">နေ့စဉ်ထွက်ခဲ့ပြီးသောစာရင်း</th>
+            </tr>
+          </thead>
+        `;
+
+        const tbody = document.createElement('tbody');
+
+        const trDays = document.createElement('tr');
+        const thLabel = document.createElement('th');
+        thLabel.className = 'label-col';
+        thLabel.rowSpan = 2;
+        thLabel.textContent = 'နေ့အစဉ်';
+        trDays.appendChild(thLabel);
+
+        DAYS.forEach(day => {
+          const th = document.createElement('th');
+          th.className = 'day-col';
+          th.textContent = day.label;
+          trDays.appendChild(th);
+        });
+        tbody.appendChild(trDays);
+
+        const trDates = document.createElement('tr');
+        DAYS.forEach(day => {
+          const td = document.createElement('td');
+          td.className = 'date-pick-cell';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'date-pick-btn';
+          btn.textContent = block.dates?.[day.key] || 'ရက်စွဲ';
+          btn.disabled = VIEWER_ONLY;
+
+          const picker = document.createElement('input');
+          picker.type = 'date';
+          picker.className = 'hidden-date-input';
+          picker.value = dmyToIso(block.dates?.[day.key]);
+          picker.disabled = VIEWER_ONLY;
+
+          btn.addEventListener('click', () => {
+            if (VIEWER_ONLY) return;
+            if (typeof picker.showPicker === 'function') {
+              picker.showPicker();
+            } else {
+              picker.style.pointerEvents = 'auto';
+              picker.focus();
+              picker.click();
+            }
+          });
+
+          picker.addEventListener('change', e => {
+            picker.style.pointerEvents = 'none';
+            if (!e.target.value) return;
+            blocks[bIdx].dates[day.key] = isoToDmy(e.target.value);
+            saveState();
+            render();
+          });
+
+          td.appendChild(btn);
+          td.appendChild(picker);
+          trDates.appendChild(td);
+        });
+        tbody.appendChild(trDates);
+
+        const trHead = document.createElement('tr');
+        const tdBlankLabel = document.createElement('td');
+        tdBlankLabel.style.border = '1px solid var(--grid-mid)';
+        tdBlankLabel.style.background = '#f8fafc';
+        trHead.appendChild(tdBlankLabel);
+
+        DAYS.forEach(() => {
+          const td = document.createElement('td');
+          td.className = 'session-head';
+          td.innerHTML = `<div class="pair-2"><div>မနက်</div><div>ညနေ</div></div>`;
+          trHead.appendChild(td);
+        });
+        tbody.appendChild(trHead);
+
+        const rowObj = block.entries?.[0] || {};
+        const trVal = document.createElement('tr');
+        const tdSide = document.createElement('td');
+        tdSide.style.border = '1px solid var(--grid-mid)';
+        tdSide.style.background = '#f8fafc';
+        trVal.appendChild(tdSide);
+
+        DAYS.forEach(day => {
+          const td = document.createElement('td');
+          td.className = 'value-cell';
+          const pair = document.createElement('div');
+          pair.className = 'pair-2';
+
+          ['am', 'pm'].forEach(period => {
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.inputMode = 'numeric';
+            inp.maxLength = 3;
+            inp.placeholder = period === 'am' ? 'မ' : 'ည';
+            inp.readOnly = VIEWER_ONLY;
+            inp.value = rowObj?.[day.key]?.[period] || '';
+            inp.addEventListener('input', e => {
+              if (VIEWER_ONLY) return;
+              blocks[bIdx].entries[0][day.key][period] = e.target.value;
+              saveState();
+            });
+            pair.appendChild(inp);
+          });
+
+          td.appendChild(pair);
+          trVal.appendChild(td);
+        });
+        tbody.appendChild(trVal);
+
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        card.appendChild(wrap);
+        blocksContainer.appendChild(card);
+      });
+    }
+
+    window.removeBlock = function(bIdx) {
+      if (VIEWER_ONLY) return;
+      blocks.splice(bIdx, 1);
+      if (!blocks.length) blocks.push(createBlock(weekStartInput.value || '2026-12-21'));
+      saveState();
+      render();
+    };
+
+    async function syncFromPublicFeed(showAlertOnFail = false) {
+      if (!PUBLIC_FEED_URL) {
+        saveStatus.textContent = 'PUBLIC_FEED_URL မထည့်ရသေးပါ (Local စာရင်းပြနေသည်)';
+        return;
+      }
+      saveStatus.textContent = 'Sync လုပ်နေသည်...';
+      try {
+        const res = await fetch(`${PUBLIC_FEED_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error('Invalid JSON');
+
+        blocks = VIEWER_ONLY
+          ? normalizeBlocks(data)
+          : mergeBlocksPreferLocal(data, blocks);
+
+        saveState();
+        render();
+        saveStatus.textContent = VIEWER_ONLY
+          ? `Online Sync ပြီး (${new Date().toLocaleTimeString('en-GB')})`
+          : `Merge Sync ပြီး • Backup ထုတ်ပြီး GitHub Update လုပ်ပါ (${new Date().toLocaleTimeString('en-GB')})`;
+      } catch {
+        saveStatus.textContent = 'Offline / Sync မရသေးပါ (Local စာရင်းပြနေသည်)';
+        if (showAlertOnFail) alert('Online စာရင်း ဆွဲချမရပါ။ အင်တာနက် သို့မဟုတ် GitHub Public URL စစ်ဆေးပါ။');
+      }
+    }
+
+    function exportCanvasPng() {
+      const colWidths = [130, 160, 160, 160, 160, 160];
+      const totalW = colWidths.reduce((a, b) => a + b, 0);
+      const pad = 18, titleH = 56, dayH = 42, dateH = 38, subH = 36, rowH = 52, gapH = 20;
+
+      const totalH = pad * 2 + titleH + blocks.length * (dayH + dateH + subH + rowH + gapH);
+      const canvas = document.createElement('canvas');
+      canvas.width = totalW + pad * 2;
+      canvas.height = totalH;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const x0 = pad;
+      let y = pad;
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(x0, y, totalW, titleH);
+      ctx.strokeRect(x0, y, totalW, titleH);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 24px Padauk, Pyidaungsu, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('နေ့စဉ်ထွက်ခဲ့ပြီးသောစာရင်း', x0 + totalW / 2, y + titleH / 2);
+      y += titleH;
+
+      blocks.forEach(block => {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(x0, y, colWidths[0], dayH + dateH);
+        ctx.strokeRect(x0, y, colWidths[0], dayH + dateH);
+        ctx.fillStyle = '#0f766e';
+        ctx.font = 'bold 18px Padauk, Pyidaungsu, sans-serif';
+        ctx.fillText('နေ့အစဉ်', x0 + colWidths[0] / 2, y + (dayH + dateH) / 2);
+
+        let cx = x0 + colWidths[0];
+        DAYS.forEach((day, i) => {
+          const w = colWidths[i + 1];
+          ctx.fillStyle = '#f0fdfa';
+          ctx.fillRect(cx, y, w, dayH);
+          ctx.strokeRect(cx, y, w, dayH);
+          ctx.fillStyle = '#0f172a';
+          ctx.fillText(day.label, cx + w / 2, y + dayH / 2);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(cx, y + dayH, w, dateH);
+          ctx.strokeRect(cx, y + dayH, w, dateH);
+          ctx.fillStyle = '#1e293b';
+          ctx.font = 'bold 16px Padauk, Pyidaungsu, sans-serif';
+          ctx.fillText(block.dates?.[day.key] || '', cx + w / 2, y + dayH + dateH / 2);
+          ctx.font = 'bold 18px Padauk, Pyidaungsu, sans-serif';
+          cx += w;
+        });
+        y += dayH + dateH;
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(x0, y, colWidths[0], subH);
+        ctx.strokeRect(x0, y, colWidths[0], subH);
+        cx = x0 + colWidths[0];
+        DAYS.forEach((_, i) => {
+          const w = colWidths[i + 1], half = w / 2;
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(cx, y, w, subH);
+          ctx.strokeRect(cx, y, w, subH);
+          ctx.beginPath(); ctx.moveTo(cx + half, y); ctx.lineTo(cx + half, y + subH); ctx.stroke();
+          ctx.fillStyle = '#334155';
+          ctx.font = 'bold 15px Padauk, Pyidaungsu, sans-serif';
+          ctx.fillText('မနက်', cx + half / 2, y + subH / 2);
+          ctx.fillText('ညနေ', cx + half + half / 2, y + subH / 2);
+          cx += w;
+        });
+        y += subH;
+
+        const entry = block.entries?.[0] || {};
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(x0, y, colWidths[0], rowH);
+        ctx.strokeRect(x0, y, colWidths[0], rowH);
+        cx = x0 + colWidths[0];
+        DAYS.forEach((day, i) => {
+          const w = colWidths[i + 1], half = w / 2;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(cx, y, w, rowH);
+          ctx.strokeRect(cx, y, w, rowH);
+          ctx.beginPath(); ctx.moveTo(cx + half, y); ctx.lineTo(cx + half, y + rowH); ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 19px Padauk, Pyidaungsu, sans-serif';
+          ctx.fillText(entry?.[day.key]?.am || '', cx + half / 2, y + rowH / 2);
+          ctx.fillText(entry?.[day.key]?.pm || '', cx + half + half / 2, y + rowH / 2);
+          cx += w;
+        });
+        y += rowH + gapH;
+      });
+
+      const url = canvas.toDataURL('image/png');
+      previewImg.src = url;
+      downloadBtn.href = url;
+      previewModal.classList.add('open');
+    }
+
+    document.getElementById('aboutBtn').addEventListener('click', () => aboutModal.classList.add('open'));
+    document.getElementById('closeAboutBtn').addEventListener('click', () => aboutModal.classList.remove('open'));
+    aboutModal.addEventListener('click', e => { if (e.target === aboutModal) aboutModal.classList.remove('open'); });
+
+    document.getElementById('addWeekBlockBtn').addEventListener('click', () => {
+      if (VIEWER_ONLY) return;
+      blocks.push(createBlock(weekStartInput.value || '2026-12-21'));
+      saveState();
+      render();
+    });
+
+    document.getElementById('syncBtn').addEventListener('click', () => syncFromPublicFeed(true));
+    document.getElementById('exportPngBtn').addEventListener('click', exportCanvasPng);
+    document.getElementById('closeModalBtn').addEventListener('click', () => previewModal.classList.remove('open'));
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(blocks, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'daily-results-data.json';
+      a.click();
+    });
+
+    document.getElementById('importJsonBtn').addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', e => {
+      if (VIEWER_ONLY) return;
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed)) { blocks = normalizeBlocks(parsed); saveState(); render(); }
+        } catch { alert('JSON ဖိုင် ဖတ်မရပါ'); }
+      };
+      reader.readAsText(f);
+    });
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      if (VIEWER_ONLY || !confirm('စာရင်းအားလုံး ရှင်းမှာ သေချာလား?')) return;
+      blocks = [createBlock(weekStartInput.value || '2026-12-21')];
+      saveState();
+      render();
+    });
+
+    render();
+    syncFromPublicFeed(false);
+  </script>
+</body>
+</html>
